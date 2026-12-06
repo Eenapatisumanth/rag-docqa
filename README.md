@@ -35,7 +35,7 @@ These numbers come from the offline hashing embedder. Hybrid search lifts weak d
 
 ```bash
 git clone https://github.com/Eenapatisumanth/rag-docqa.git
-cd rag-docqa/rag-docqa
+cd rag-docqa
 
 pip install -r requirements.txt            # core
 pip install -r requirements-ml.txt         # optional: real embeddings, cross-encoder, PDFs
