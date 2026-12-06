@@ -1,0 +1,15 @@
+{"question": "What does RAG stand for?", "answer_contains": "retrieval-augmented generation"}
+{"question": "Which vector databases can store embeddings?", "answer_contains": "FAISS"}
+{"question": "What is a good starting chunk size?", "answer_contains": "300 to 800 characters"}
+{"question": "Why use BM25 alongside dense retrieval?", "answer_contains": "exact keywords"}
+{"question": "How does Reciprocal Rank Fusion merge lists?", "answer_contains": "one over sixty plus the rank"}
+{"question": "Why are cross-encoders more accurate rerankers?", "answer_contains": "read the question and the passage together"}
+{"question": "Which paper introduced the transformer?", "answer_contains": "Attention Is All You Need"}
+{"question": "Why divide attention scores by the square root of the key dimension?", "answer_contains": "tiny gradients"}
+{"question": "What is multi-head attention?", "answer_contains": "several attention operations in parallel"}
+{"question": "What is RoPE?", "answer_contains": "rotary position embeddings"}
+{"question": "How is BERT trained?", "answer_contains": "masked language modelling"}
+{"question": "What is LoRA?", "answer_contains": "Low-Rank Adaptation"}
+{"question": "How does QLoRA reduce memory?", "answer_contains": "4-bit precision"}
+{"question": "How can I prevent overfitting when fine-tuning?", "answer_contains": "early stopping"}
+{"question": "Why report macro F1?", "answer_contains": "minority classes"}
