@@ -14,22 +14,28 @@ question ───────────────────────�
 - **Hybrid retrieval**: dense cosine search plus BM25 (implemented from scratch), merged with Reciprocal Rank Fusion
 - **Reranking**: a lexical-overlap reranker by default, or a cross-encoder (`ms-marco-MiniLM`) when `sentence-transformers` is installed
 - **Pluggable generation**: any OpenAI-compatible endpoint (OpenAI, Groq, Ollama, vLLM), or a no-LLM extractive mode
-- **Evaluation harness** that reports Hit@k and MRR for each retrieval configuration
+- **Evaluation harness**: a quick Hit@k/MRR smoke test, plus a BEIR SciFact benchmark (nDCG@10, Recall@100, MRR@10) for each retrieval configuration
 - **FastAPI service** with a minimal web UI, file upload, Docker and CI
 
 ## Results
 
-Retrieval on the bundled 15-question eval set (`python -m ragqa.evaluate --embedder hashing`, k=3):
+### Smoke test: bundled toy set
+
+15 questions over 3 short documents (`python -m ragqa.evaluate --embedder hashing`, k=3):
 
 | Config | Hit@3 | MRR |
 |---|---|---|
-| Dense only | 0.667 | 0.511 |
-| Dense + rerank | 0.867 | 0.711 |
+| **BM25 only** | **1.000** | **0.867** |
+| Hybrid + rerank | 1.000 | 0.822 |
 | Hybrid (RRF) | 0.933 | 0.756 |
-| **Hybrid + rerank** | **1.000** | **0.822** |
-| BM25 only | 1.000 | 0.867 |
+| Dense + rerank | 0.867 | 0.711 |
+| Dense only | 0.667 | 0.511 |
 
-These numbers come from the offline hashing embedder. Hybrid search lifts weak dense retrieval, and reranking adds more on top. BM25 is strong here because the questions share vocabulary with the source text. With a real embedding model (`--embedder auto`), dense retrieval handles paraphrased questions that BM25 misses. The eval set is small, so treat these numbers as a sanity check rather than a benchmark.
+On this set **plain BM25 is the best configuration**. The questions reuse the documents' exact wording, which is the case BM25 is built for, and the offline hashing embedder is a weak dense model. Fusion and reranking do what they are meant to do for the weak retriever (dense MRR 0.511 → 0.822 with hybrid + rerank), but they do not beat BM25 here. With 15 questions, one question moves MRR by up to 0.067, so this table checks that the pipeline works; it cannot rank the configurations. For that, see the benchmark below.
+
+### Benchmark: BEIR SciFact
+
+`python -m ragqa.beir_eval` runs every configuration on [BEIR SciFact](https://github.com/beir-cellar/beir) (5,183 scientific abstracts, 300 test claims with expert relevance labels), using the same retriever and reranker classes as the app, and reports the standard BEIR metrics: nDCG@10, Recall@100 and MRR@10.
 
 ## Quickstart
 
@@ -68,7 +74,8 @@ Docker: `docker build -t rag-docqa . && docker run -p 8000:8000 rag-docqa`
 | `ragqa/retrieval.py` | Vector index, BM25, Reciprocal Rank Fusion, save and load |
 | `ragqa/rerank.py` | Overlap and cross-encoder rerankers |
 | `ragqa/generation.py` | Prompt template with citations, LLM client, extractive fallback |
-| `ragqa/evaluate.py` | Hit@k and MRR evaluation |
+| `ragqa/evaluate.py` | Hit@k and MRR smoke test on the bundled set |
+| `ragqa/beir_eval.py` | BEIR SciFact benchmark: nDCG@10, Recall@100, MRR@10 |
 | `ragqa/api.py` | FastAPI app and web UI |
 
 ## Design decisions
