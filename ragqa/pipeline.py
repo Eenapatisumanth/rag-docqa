@@ -6,7 +6,7 @@ from dataclasses import dataclass
 from .chunking import Chunk, chunk_directory, chunk_text
 from .embeddings import Embedder, get_embedder
 from .generation import ExtractiveGenerator, LLMGenerator, get_generator
-from .rerank import OverlapReranker
+from .rerank import get_reranker
 from .retrieval import HybridRetriever
 
 
@@ -19,10 +19,11 @@ class Answer:
 
 class RAGPipeline:
     def __init__(self, embedder: Embedder | None = None, mode: str = "hybrid",
-                 reranker=None, generator: ExtractiveGenerator | LLMGenerator | None = None,
+                 reranker="auto", generator: ExtractiveGenerator | LLMGenerator | None = None,
                  retrieve_k: int = 10, final_k: int = 3):
         self.retriever = HybridRetriever(embedder or get_embedder(), mode=mode)
-        self.reranker = reranker if reranker is not None else OverlapReranker()
+        # "auto": cross-encoder if installed, else no reranking; None disables it
+        self.reranker = get_reranker(reranker) if isinstance(reranker, str) else reranker
         self.generator = generator or get_generator()
         self.retrieve_k, self.final_k = retrieve_k, final_k
 

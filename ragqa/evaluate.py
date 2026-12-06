@@ -13,6 +13,7 @@ from pathlib import Path
 from .embeddings import get_embedder
 from .generation import ExtractiveGenerator
 from .pipeline import RAGPipeline
+from .rerank import OverlapReranker
 
 
 def evaluate(pipeline: RAGPipeline, examples: list[dict], k: int) -> dict:
@@ -46,9 +47,9 @@ def main() -> None:
     print(f"{'config':<22}{'hit@k':>8}{'mrr':>8}")
     for mode in ["bm25", "dense", "hybrid"]:
         for rerank in [False, True]:
-            p = RAGPipeline(embedder=embedder, mode=mode, generator=ExtractiveGenerator())
-            if not rerank:
-                p.reranker = None
+            # The smoke test keeps the cheap overlap reranker so its README table stays reproducible.
+            p = RAGPipeline(embedder=embedder, mode=mode, generator=ExtractiveGenerator(),
+                            reranker=OverlapReranker() if rerank else None)
             p.ingest_directory(args.docs, chunk_size=300, overlap=60)
             m = evaluate(p, examples, args.k)
             name = f"{mode}{' + rerank' if rerank else ''}"

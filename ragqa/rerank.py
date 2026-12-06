@@ -39,3 +39,21 @@ class CrossEncoderReranker:
         scores = self.model.predict([(query, c.text) for c, _ in hits])
         scored = list(zip([c for c, _ in hits], map(float, scores), strict=True))
         return sorted(scored, key=lambda x: -x[1])[:top_k]
+
+
+def get_reranker(name: str = "auto"):
+    """Default reranker: the cross-encoder when sentence-transformers is available, otherwise none.
+
+    The overlap reranker is not a default: on BEIR SciFact it lowered nDCG@10 from
+    0.681 to 0.541 on top of hybrid retrieval (see README). Ask for it by name if needed.
+    """
+    if name == "overlap":
+        return OverlapReranker()
+    if name == "none":
+        return None
+    try:
+        return CrossEncoderReranker() if name == "auto" else CrossEncoderReranker(name)
+    except Exception:  # sentence-transformers not installed or model unavailable
+        if name != "auto":
+            raise
+        return None

@@ -43,3 +43,10 @@ def test_benchmark_runs_end_to_end_offline(tmp_path):
     assert results["BM25"]["ndcg@10"] == 1.0  # both queries share exact words with their document
     for metrics in results.values():
         assert all(0.0 <= v <= 1.0 for v in metrics.values())
+
+
+def test_reranker_selection():
+    from ragqa.rerank import OverlapReranker, get_reranker
+
+    assert isinstance(get_reranker("overlap"), OverlapReranker)
+    assert get_reranker("none") is None
